@@ -1,0 +1,84 @@
+/* MAIN */
+QMenuBar {
+    border-bottom: 1px solid gray;
+}
+
+QMenuBar::item {
+    padding: 2px;
+    border: 2px solid transparent;
+}
+
+QMenuBar::item:selected {
+    background-color: MediumPurple;
+    color: white;
+    border: 2px solid transparent;
+}
+
+QMenuBar::item:pressed {
+    background-color: MediumPurple;
+    color: white;
+    border: 2px solid transparent;
+}
+
+QMenu::item {
+    padding-top: 5px;
+    padding-bottom: 5px;
+    padding-left: 7px;
+    padding-right: 7px;
+}
+
+QMenu::item:selected {
+    background-color: MediumPurple;
+    color: white;
+}
+
+QMenu::icon {
+    padding-left: 10px;
+}
+
+QTableWidget::item:selected {
+    background-color: MediumPurple;
+    color: white;
+}
+
+QComboBox QAbstractItemView {
+    selection-background-color: MediumPurple;
+}
+
+/* ABOUT */
+QLabel#title {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-left: 3px;
+}
+
+QFrame#separator {
+    margin-left: 6px;
+    margin-right: 6px;
+}
+
+QLabel#version {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+QLabel#copyright {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+QLabel#build {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+QLabel#license {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+QPushButton#close_btn {
+    margin-left: 5px;
+    margin-right: 5px;
+    padding: 4px;
+}
