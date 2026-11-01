@@ -69,7 +69,7 @@ class MainWindow(QMainWindow):
         self.options_box.setLayout(self.options)
 
         self.locale_ch = QtWidgets.QComboBox()
-        self.locale_ch.addItems(["System default", "Japanese (ja_JP)"])
+        self.locale_ch.addItems(self.loader.get_cjk_locale())
         self.options.addRow("Locale: ", self.locale_ch)
 
         self.run_ch = QtWidgets.QComboBox()
@@ -92,7 +92,7 @@ class MainWindow(QMainWindow):
             lambda checked=False: self.launch_wine(
                 self.run_ch.currentText(),
                 self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower(),
-                self.locale_ch.currentIndex(),
+                self.get_formated_locale(self.locale_ch.currentText()),
                 self.wow64_chk.isChecked(),
                 self.console_chk.isChecked()
             )
@@ -106,7 +106,7 @@ class MainWindow(QMainWindow):
         self.widget.setLayout(layout)
         self.setCentralWidget(self.widget)
 
-    def launch_wine(self, option:str, prefix:str, locale:int, is_wow64:bool, is_console:bool) -> None:
+    def launch_wine(self, option:str, prefix:str, locale:str, is_wow64:bool, is_console:bool) -> None:
         if is_console:
             self.console_window = console.ConsoleWindow()
             self.console_window.show()
@@ -139,3 +139,15 @@ class MainWindow(QMainWindow):
         self.prefix_window.show()
         self.prefix_window.raise_()
         self.prefix_window.activateWindow()
+
+    def get_formated_locale(self, locale:str) -> str:
+        if locale != "System default":
+            lang_code = locale.split('(')[1].rstrip(')')
+            lang, country = lang_code.split("_")
+
+            if self.loader.is_linux():
+                return f"{lang}_{country.upper()}.utf8"
+            else:
+                return f"{lang}_{country.upper()}.UTF8"
+        else:
+            return "System default"

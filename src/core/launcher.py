@@ -13,15 +13,15 @@ class Launcher(QObject):
     def __init__(self):
         super(Launcher, self).__init__()
 
-    def load(self, option:str, prefix:str, locale:int, is_wow64:bool) -> None:
+    def load(self, option:str, prefix:str, locale:str, is_wow64:bool) -> None:
         self.run = QProcess()
 
         self.env = QProcessEnvironment.systemEnvironment()
         self.env.insert("WINEPREFIX", f"/home/{getpass.getuser()}/.local/share/wine/{prefix}")
         if is_wow64:
             self.env.insert("WINEARCH", "wow64")
-        if locale == 1:
-            self.env.insert("LC_ALL", "ja_JP.UTF-8")
+        if locale != "System default":
+            self.env.insert("LC_ALL", locale)
 
         self.run.setProcessEnvironment(self.env)
 

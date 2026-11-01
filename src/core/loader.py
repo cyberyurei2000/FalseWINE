@@ -11,16 +11,13 @@ class Loader(QObject):
         super(Loader, self).__init__()
 
     def is_kde(self) -> bool:
-            if os.environ.get("XDG_CURRENT_DESKTOP") == "KDE":
-                return True
-            else:
-                return False
+        return os.environ.get("XDG_CURRENT_DESKTOP") == "KDE"
 
     def is_wine(self) -> bool:
-        if not shutil.which("wine"):
-            return False
-        else:
-            return True
+        return shutil.which("wine") is not None
+
+    def is_linux(self) -> bool:
+        return platform.system() == "Linux"
 
     def get_system(self) -> str:
         self.status = f"<strong>System:</strong> {platform.system()} — <strong>Wine:</strong> "
@@ -38,3 +35,30 @@ class Loader(QObject):
                 self.status += "Unknown"
 
         return self.status
+
+    def get_cjk_locale(self) -> list[str]:
+        try:
+            self.cmd = subprocess.run(
+                ["locale", "-a"],
+                capture_output=True,
+                text=True,
+                check=True
+            )
+            self.locales = self.cmd.stdout.lower().splitlines()
+        except:
+            return []
+
+        self.langs = [
+            ("Japanese", ["ja_jp"]),
+            ("Chinese",  ["zh_cn", "zh_tw", "zh_hk"]),
+            ("Korean",   ["ko_kr"]),
+        ]
+        self.inst_locales = ["System default"]
+
+        for lang, patterns in self.langs:
+            matches = [loc for loc in self.locales if any(p in loc for p in patterns)]
+            for m in matches:
+                code = m.split(".")[0].split("@")[0]
+                self.inst_locales.append(f"{lang} ({code})")
+
+        return self.inst_locales
