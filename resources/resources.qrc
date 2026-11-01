@@ -1,0 +1,7 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/">
+    <file>icons/icon.png</file>
+    <file>images/banner.webp</file>
+    <file>styles/style.qss</file>
+</qresource>
+</RCC>
