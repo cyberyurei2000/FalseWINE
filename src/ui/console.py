@@ -1,4 +1,7 @@
-from PySide6 import QtWidgets
+# Copyright (c) cyberyurei2000 2026
+# Released under the BSD 3-Clause License
+# https://opensource.org/license/bsd-3-clause
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QFont, QTextCursor
 from PySide6.QtWidgets import QWidget
