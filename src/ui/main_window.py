@@ -4,17 +4,18 @@
 
 from PySide6 import QtWidgets
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon, QFont, QTextCursor
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QWidget
 import os
 from ui import about, console, prefix
-from core import loader
+from core import launcher, loader
 import resources_rc
 
 
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super(MainWindow, self).__init__()
+        self.launcher = launcher.Launcher()
         self.loader = loader.Loader()
 
         # Window
@@ -113,8 +114,8 @@ class MainWindow(QMainWindow):
             self.console_window.activateWindow()
             self.console_window.console.clear()
 
-            self.loader.stdout_ready.connect(self.console_window.append_output)
-            self.loader.stderr_ready.connect(self.console_window.append_output)
+            self.launcher.stdout_ready.connect(self.console_window.append_output)
+            self.launcher.stderr_ready.connect(self.console_window.append_output)
 
         self.run_btn.setEnabled(False)
         self.run_btn.setText(f"Running {self.run_ch.currentText()}...")
@@ -123,9 +124,9 @@ class MainWindow(QMainWindow):
             self.run_btn.setText("Run")
             if is_console:
                 self.console_window.close()
-        self.loader.process_finished.connect(on_finished)
+        self.launcher.process_finished.connect(on_finished)
 
-        self.loader.load(option, prefix, locale, is_wow64)
+        self.launcher.load(option, prefix, locale, is_wow64)
 
     def show_about(self) -> None:
         self.about_window = about.AboutWindow()
