@@ -5,6 +5,7 @@
 from PySide6.QtCore import QProcess, QProcessEnvironment, QObject, Signal
 import getpass
 
+
 class Launcher(QObject):
     stdout_ready = Signal(str)
     stderr_ready = Signal(str)

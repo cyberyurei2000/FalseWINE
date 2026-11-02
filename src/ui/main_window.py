@@ -5,8 +5,7 @@
 from PySide6 import QtWidgets
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QMainWindow, QWidget
-import os
+from PySide6.QtWidgets import QMainWindow, QApplication, QWidget
 from ui import about, console, prefix
 from core import launcher, loader
 import resources_rc
@@ -30,7 +29,7 @@ class MainWindow(QMainWindow):
         self.file_menu = self.menu.addMenu("Menu")
         self.file_menu.addAction("Recreate wine prefixes", self.show_prefix)
         self.file_menu.addSeparator()
-        self.file_menu.addAction("Exit", quit)
+        self.file_menu.addAction("Exit", QApplication.quit)
 
         self.help_menu = self.menu.addMenu("Help")
         self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
@@ -98,6 +97,9 @@ class MainWindow(QMainWindow):
             )
         )
         layout.addWidget(self.run_btn)
+        if not self.loader.is_wine():
+            self.run_btn.setEnabled(False)
+            self.run_btn.setText("ERROR: Wine not installed")
 
         # Layout
         self.setLayout(layout)
