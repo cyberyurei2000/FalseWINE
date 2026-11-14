@@ -6,10 +6,14 @@ from PySide6 import QtCore
 from PySide6.QtWidgets import QApplication
 import sys
 from ui.main_window import MainWindow
+from core.opt import Opt
 import resources_rc
 
 
 def main():
+    opt = Opt()
+    opt.generate_opt()
+
     app = QApplication(sys.argv)
     window = MainWindow()
     style_file = QtCore.QFile(":/styles/style.qss")

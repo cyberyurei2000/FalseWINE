@@ -1,6 +1,8 @@
 <!DOCTYPE RCC><RCC version="1.0">
 <qresource prefix="/">
     <file>icons/icon.png</file>
+    <file>icons/sys_icon.png</file>
+    <file>icons/wine_icon.png</file>
     <file>images/banner.webp</file>
     <file>styles/style.qss</file>
 </qresource>

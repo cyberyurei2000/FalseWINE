@@ -6,11 +6,14 @@ from PySide6 import QtWidgets
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon, QPixmap
 from PySide6.QtWidgets import QWidget
+from core.loader import Loader
 
 
 class AboutWindow(QWidget):
     def __init__(self) -> None:
         super(AboutWindow, self).__init__()
+
+        self.loader = Loader()
 
         self.setWindowTitle("About FalseWINE")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
@@ -44,7 +47,7 @@ class AboutWindow(QWidget):
         self.copyright.setObjectName("copyright")
         layout.addWidget(self.copyright)
 
-        self.build = QtWidgets.QLabel("Built with Python 3.14 and Qt 6.12.\n")
+        self.build = QtWidgets.QLabel(f"Built with Python {self.loader.get_pyver()} and Qt {self.loader.get_qtver()}.\n")
         self.build.setObjectName("build")
         layout.addWidget(self.build)
 

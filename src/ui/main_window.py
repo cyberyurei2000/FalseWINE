@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMainWindow, QApplication, QWidget
 from ui import about, console, prefix
-from core import launcher, loader
+from core import launcher, loader, opt
 import resources_rc
 
 
@@ -16,11 +16,12 @@ class MainWindow(QMainWindow):
         super(MainWindow, self).__init__()
         self.launcher = launcher.Launcher()
         self.loader = loader.Loader()
+        self.opt = opt.Opt()
 
         # Window
         self.setWindowTitle("FalseWINE")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
-        self.setFixedSize(520, 400)
+        self.setFixedSize(540, 420)
         layout = QtWidgets.QVBoxLayout()
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
@@ -35,9 +36,6 @@ class MainWindow(QMainWindow):
         self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
 
         # App
-        self.system = QtWidgets.QLabel(self.loader.get_system())
-        layout.addWidget(self.system)
-
         self.prefix_lb = QtWidgets.QLabel("Select a wine prefix below:")
         self.prefix_tb = QtWidgets.QTableWidget()
         self.prefix_tb.setColumnCount(2)
@@ -67,26 +65,52 @@ class MainWindow(QMainWindow):
         self.options = QtWidgets.QFormLayout()
         self.options_box.setLayout(self.options)
 
-        self.locale_ch = QtWidgets.QComboBox()
-        self.locale_ch.addItems(self.loader.get_cjk_locale())
-        self.options.addRow("Locale: ", self.locale_ch)
-
         self.run_ch = QtWidgets.QComboBox()
         self.run_ch.addItems(["explorer.exe", "wineconsole", "winecfg"])
         self.run_ch.setEditable(True)
         self.options.addRow("Application: ", self.run_ch)
 
+        self.locale_ch = QtWidgets.QComboBox()
+        self.locale_ch.addItems(self.loader.get_cjk_locale())
+        self.options.addRow("Locale: ", self.locale_ch)
+
         self.options_chk_layout = QtWidgets.QHBoxLayout()
+        self.options_chk_layout.setSpacing(30)
 
         self.wow64_chk = QtWidgets.QCheckBox("Enable WOW64")
-        self.options_chk_layout.addWidget(self.wow64_chk)
+        self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland Driver")
         self.console_chk = QtWidgets.QCheckBox("Show console")
+
+        self.options_chk_layout.addWidget(self.wow64_chk)
+        self.options_chk_layout.addWidget(self.wayld_chk)
         self.options_chk_layout.addWidget(self.console_chk)
 
+        self.options_chk_layout.addStretch()
         self.options.addRow(self.options_chk_layout)
 
         # Run
+        self.run_layout = QtWidgets.QHBoxLayout()
+
+        self.sysinfo = QtWidgets.QHBoxLayout()
+        self.sysinfo.setSpacing(4)
+
+        self.sys_ico = QtWidgets.QLabel()
+        self.sys_ico.setPixmap(QIcon(":/icons/sys_icon.png").pixmap(18,18))
+        self.sys_ver = QtWidgets.QLabel(f"<strong>System: </strong>{self.loader.get_sys()}")
+        self.sys_vl = QtWidgets.QLabel("|")
+        self.wine_ico = QtWidgets.QLabel()
+        self.wine_ico.setPixmap(QIcon(":/icons/wine_icon.png").pixmap(18,18))
+        self.wine_ver = QtWidgets.QLabel(f"<strong>Wine: </strong>{self.loader.get_winever()}")
+
+        self.sysinfo.addWidget(self.sys_ico)
+        self.sysinfo.addWidget(self.sys_ver)
+        self.sysinfo.addWidget(self.sys_vl)
+        self.sysinfo.addWidget(self.wine_ico)
+        self.sysinfo.addWidget(self.wine_ver)
+        self.sysinfo.addStretch()
+
         self.run_btn = QtWidgets.QPushButton("Run")
+        self.run_btn.setObjectName("run_btn")
         self.run_btn.clicked.connect(
             lambda checked=False: self.launch_wine(
                 self.run_ch.currentText(),
@@ -96,7 +120,15 @@ class MainWindow(QMainWindow):
                 self.console_chk.isChecked()
             )
         )
-        layout.addWidget(self.run_btn)
+        self.run_btn.setSizePolicy(
+            QtWidgets.QSizePolicy.Expanding,
+            QtWidgets.QSizePolicy.Fixed
+        )
+
+        self.run_layout.addLayout(self.sysinfo, 0)
+        self.run_layout.addWidget(self.run_btn, 1)
+
+        layout.addLayout(self.run_layout)
         if not self.loader.is_wine():
             self.run_btn.setEnabled(False)
             self.run_btn.setText("ERROR: Wine not installed")

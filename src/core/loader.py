@@ -2,11 +2,12 @@
 # Released under the BSD 3-Clause License
 # https://opensource.org/license/bsd-3-clause
 
-from PySide6.QtCore import QObject
-import platform, shutil, os, subprocess
+from PySide6 import QtCore
+import distro
+import platform, shutil, os, subprocess, sys
 
 
-class Loader(QObject):
+class Loader():
     def __init__(self):
         super(Loader, self).__init__()
 
@@ -19,22 +20,38 @@ class Loader(QObject):
     def is_linux(self) -> bool:
         return platform.system() == "Linux"
 
-    def get_system(self) -> str:
-        self.status = f"<strong>System:</strong> {platform.system()} — <strong>Wine:</strong> "
+    def get_sys(self) -> str:
+        if self.is_linux():
+            return f"{platform.system()} ({distro.id().title()})"
+        else:
+            return platform.system()
+
+    def get_winever(self) -> str:
+        self.winever = ""
 
         if not self.is_wine():
-            self.status += " Not installed"
+            self.winever += " Not installed"
         else:
             try:
-                cmd = subprocess.run([str(shutil.which("wine")), "--version"], capture_output=True, text=True, timeout=5)
+                cmd = subprocess.run(
+                    [str(shutil.which("wine")), "--version"],
+                    capture_output=True, text=True, timeout=5
+                )
                 if cmd.returncode == 0:
-                    self.status += f"{cmd.stdout.strip()}"
+                    self.winever = cmd.stdout.strip().removeprefix("wine-").split()[0]
                 else:
-                    self.status += "Unknown"
+                    self.winever = "Unknown"
             except:
-                self.status += "Unknown"
+                self.winever = "Unknown"
 
-        return self.status
+        return self.winever
+
+    def get_pyver(self) -> str:
+        self.pyver = f"{sys.version_info.major}.{sys.version_info.minor}"
+        return self.pyver
+
+    def get_qtver(self) -> str:
+        return ".".join(QtCore.qVersion().split(".")[:2])
 
     def get_cjk_locale(self) -> list[str]:
         try:
