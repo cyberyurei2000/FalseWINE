@@ -19,13 +19,13 @@ def main():
     style_file = QtCore.QFile(":/styles/style.qss")
 
     if style_file.open(QtCore.QIODevice.ReadOnly | QtCore.QIODevice.Text):
-        stream = QtCore.QTextStream(style_file)
-        app.setStyleSheet(stream.readAll())
+        stylesheet = bytes(style_file.readAll()).decode("utf-8")
+        app.setStyleSheet(stylesheet)
         style_file.close()
 
     window.show()
     app.setQuitOnLastWindowClosed(False)
-    app.exec()
+    sys.exit(app.exec())
 
 if __name__ == "__main__":
     main()

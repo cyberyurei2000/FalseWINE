@@ -4,6 +4,7 @@
 
 import yaml
 from pathlib import Path
+import os
 
 
 class Opt():
@@ -30,10 +31,15 @@ class Opt():
     def get_config(self) -> str:
         return str(self.file_opt)
 
-    def get_path(self) -> str:
+    def get_path(self, prefix: str | None = None) -> str:
         with open(self.file_opt, "r") as f:
             self.data = yaml.load(f, Loader=yaml.FullLoader)
-            return self.data["prefix_path"]
+            self.path = os.path.expanduser(self.data["prefix_path"])
+
+            if prefix ==  None:
+                return self.data["prefix_path"]
+            else:
+                return f"{self.path}{prefix}"
 
     def is_empty(self) -> bool:
         with open(self.file_opt, "r") as f:

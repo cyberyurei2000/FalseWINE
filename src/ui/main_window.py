@@ -4,7 +4,7 @@
 
 from PySide6 import QtWidgets
 from PySide6.QtCore import Qt, QTimer, QUrl
-from PySide6.QtGui import QIcon, QDesktopServices
+from PySide6.QtGui import QIcon, QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox
 from ui import about, console, help
 from core import launcher, loader, opt
@@ -42,8 +42,6 @@ class MainWindow(QMainWindow):
         self.prefix_lb = QtWidgets.QLabel("Select a wine prefix below:")
         self.prefix_tb = QtWidgets.QTableWidget()
         self.prefix_tb.setColumnCount(2)
-        self.prefix_tb.setRowCount(self.get_rows())
-        self.prefix_tb.selectRow(0)
         self.prefix_tb.setHorizontalHeaderLabels(["Prefix", "Description"])
         self.prefix_tb.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.prefix_tb.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
@@ -52,9 +50,7 @@ class MainWindow(QMainWindow):
         self.prefix_tb.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
         self.prefix_tb.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
 
-        for n in range(min(3, self.get_rows())):
-            self.prefix_tb.setItem(n, 0, QtWidgets.QTableWidgetItem(self.opt.get_prefix_name(n)))
-            self.prefix_tb.setItem(n, 1, QtWidgets.QTableWidgetItem(self.opt.get_prefix_desc(n)))
+        self.generate_rows(self.prefix_tb)
         layout.addWidget(self.prefix_lb)
         layout.addWidget(self.prefix_tb)
 
@@ -75,15 +71,22 @@ class MainWindow(QMainWindow):
         self.options.addRow("Locale: ", self.locale_ch)
 
         self.options_chk_layout = QtWidgets.QHBoxLayout()
-        self.options_chk_layout.setSpacing(30)
+        self.options_chk_layout.setSpacing(28)
 
         self.wow64_chk = QtWidgets.QCheckBox("Enable WOW64")
         self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland")
         self.console_chk = QtWidgets.QCheckBox("Show console")
+        self.browse_btn = QtWidgets.QPushButton("Browse prefix")
+        self.browse_btn.clicked.connect(
+            lambda checked=False: self.open_explorer(
+                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower()
+            )
+        )
 
         self.options_chk_layout.addWidget(self.wow64_chk)
         self.options_chk_layout.addWidget(self.wayld_chk)
         self.options_chk_layout.addWidget(self.console_chk)
+        self.options_chk_layout.addWidget(self.browse_btn)
 
         self.options_chk_layout.addStretch()
         self.options.addRow(self.options_chk_layout)
@@ -132,11 +135,12 @@ class MainWindow(QMainWindow):
         layout.addLayout(self.run_layout)
         if self.opt.is_empty() or not self.loader.is_wine():
             self.run_btn.setEnabled(False)
+            self.browse_btn.setEnabled(False)
 
             if not self.loader.is_wine():
                 self.run_btn.setText("ERROR: Wine not installed!")
             else:
-                self.run_btn.setText("ERROR: Not prefixes found!")
+                self.run_btn.setText("ERROR: Prefixes not found!")
 
         # Layout
         self.setLayout(layout)
@@ -145,7 +149,7 @@ class MainWindow(QMainWindow):
         self.widget.setLayout(layout)
         self.setCentralWidget(self.widget)
 
-    def launch_wine(self, option:str, prefix:str, locale:str, is_wow64:bool, is_wayland:bool, is_console:bool) -> None:
+    def launch_wine(self, option: str, prefix: str, locale: str, is_wow64: bool, is_wayland: bool, is_console: bool) -> None:
         if is_console:
             self.console_window = console.ConsoleWindow()
             self.console_window.show()
@@ -200,7 +204,16 @@ class MainWindow(QMainWindow):
     def open_config(self) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(self.opt.get_config()))
 
-    def get_formated_locale(self, locale:str) -> str:
+    def open_explorer(self, prefix: str) -> None:
+        self.path = self.opt.get_path(prefix)
+        self.success = QDesktopServices.openUrl(QUrl.fromLocalFile(self.path))
+        if not self.success:
+            QMessageBox.critical(self,
+                "Failed to open file explorer",
+                f"Could not open the file explorer in the {prefix} directory."
+            )
+
+    def get_formated_locale(self, locale: str) -> str:
         if locale != "System default":
             lang_code = locale.split('(')[1].rstrip(')')
             lang, country = lang_code.split("_")
@@ -212,12 +225,14 @@ class MainWindow(QMainWindow):
         else:
             return "System default"
 
-    def get_rows(self) -> int:
-        self.prefixes_len = self.opt.get_prefix_len()
-        if self.prefixes_len > 5:
-            return 5
-        else:
-            return self.prefixes_len
+    def generate_rows(self, table: QtWidgets.QTableWidget) -> None:
+        self.prefixes_len = min(5, self.opt.get_prefix_len())
+
+        table.setRowCount(self.prefixes_len)
+        table.selectRow(0)
+        for n in range(self.prefixes_len):
+            table.setItem(n, 0, QtWidgets.QTableWidgetItem(self.opt.get_prefix_name(n)))
+            table.setItem(n, 1, QtWidgets.QTableWidgetItem(self.opt.get_prefix_desc(n)))
 
     def create_new_window(self):
         self.new_window = MainWindow()
@@ -228,7 +243,7 @@ class MainWindow(QMainWindow):
         self.close()
         QTimer.singleShot(100, self.create_new_window)
 
-    def closeEvent(self, event):
+    def closeEvent(self, event: QCloseEvent):
         if not self._restarting:
             QApplication.quit()
         super().closeEvent(event)

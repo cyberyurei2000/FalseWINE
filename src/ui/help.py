@@ -19,7 +19,7 @@ class HelpWindow(QWidget):
         self.setWindowFlag(Qt.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
+        #layout.setContentsMargins(0, 0, 0, 0)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.browser = QTextBrowser()
