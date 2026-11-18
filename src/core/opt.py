@@ -19,7 +19,6 @@ class Opt():
                 {
                     "name": "",
                     "desc": "",
-                    "dir_name": ""
                 }
             ]
         }
@@ -32,3 +31,29 @@ class Opt():
         with open(self.file_opt, "r") as f:
             self.data = yaml.load(f, Loader=yaml.FullLoader)
             return self.data["prefix_path"]
+
+    def is_empty(self) -> bool:
+        with open(self.file_opt, "r") as f:
+            self.data = yaml.load(f, Loader=yaml.FullLoader)
+            return self.data["prefixes"][0]["name"] == ""
+
+    def get_prefix_name(self, n: int) -> str:
+        if self.is_empty():
+            return "Empty"
+        else:
+            with open(self.file_opt, "r") as f:
+                self.data = yaml.load(f, Loader=yaml.FullLoader)
+                return self.data["prefixes"][n]["name"]
+
+    def get_prefix_desc(self, n: int) -> str:
+        if self.is_empty():
+            return "Add your prefixes in the config.yaml"
+        else:
+            with open(self.file_opt, "r") as f:
+                self.data = yaml.load(f, Loader=yaml.FullLoader)
+                return self.data["prefixes"][n]["desc"]
+
+    def get_prefix_len(self) -> int:
+        with open(self.file_opt, "r") as f:
+            self.data = yaml.load(f, Loader=yaml.FullLoader)
+            return len(self.data["prefixes"])

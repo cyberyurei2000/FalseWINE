@@ -3,10 +3,10 @@
 # https://opensource.org/license/bsd-3-clause
 
 from PySide6 import QtWidgets
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QMainWindow, QApplication, QWidget
-from ui import about, console, prefix
+from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox
+from ui import about, console
 from core import launcher, loader, opt
 import resources_rc
 
@@ -14,6 +14,7 @@ import resources_rc
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super(MainWindow, self).__init__()
+        self._restarting = False
         self.launcher = launcher.Launcher()
         self.loader = loader.Loader()
         self.opt = opt.Opt()
@@ -27,10 +28,11 @@ class MainWindow(QMainWindow):
 
         # Menubar
         self.menu = self.menuBar()
-        self.file_menu = self.menu.addMenu("Menu")
-        self.file_menu.addAction("Recreate wine prefixes", self.show_prefix)
-        self.file_menu.addSeparator()
-        self.file_menu.addAction("Exit", QApplication.quit)
+        self.general_menu = self.menu.addMenu("Menu")
+        self.general_menu.addAction("Edit configuration file")
+        self.general_menu.addAction("Reload application", self.reload_gui)
+        self.general_menu.addSeparator()
+        self.general_menu.addAction("Exit", QApplication.quit)
 
         self.help_menu = self.menu.addMenu("Help")
         self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
@@ -39,7 +41,7 @@ class MainWindow(QMainWindow):
         self.prefix_lb = QtWidgets.QLabel("Select a wine prefix below:")
         self.prefix_tb = QtWidgets.QTableWidget()
         self.prefix_tb.setColumnCount(2)
-        self.prefix_tb.setRowCount(3)
+        self.prefix_tb.setRowCount(self.get_rows())
         self.prefix_tb.selectRow(0)
         self.prefix_tb.setHorizontalHeaderLabels(["Prefix", "Description"])
         self.prefix_tb.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
@@ -49,12 +51,9 @@ class MainWindow(QMainWindow):
         self.prefix_tb.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
         self.prefix_tb.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
 
-        self.prefix_tb.setItem(0, 0, QtWidgets.QTableWidgetItem("Default"))
-        self.prefix_tb.setItem(0, 1, QtWidgets.QTableWidgetItem("The default Wine prefix, based on Windows 10"))
-        self.prefix_tb.setItem(1, 0, QtWidgets.QTableWidgetItem("Classic"))
-        self.prefix_tb.setItem(1, 1, QtWidgets.QTableWidgetItem("For running old 2000s software, based on Windows XP"))
-        self.prefix_tb.setItem(2, 0, QtWidgets.QTableWidgetItem("Ancient"))
-        self.prefix_tb.setItem(2, 1, QtWidgets.QTableWidgetItem("For running old 90s and early 2000s software, based on Windows ME"))
+        for n in range(min(3, self.get_rows())):
+            self.prefix_tb.setItem(n, 0, QtWidgets.QTableWidgetItem(self.opt.get_prefix_name(n)))
+            self.prefix_tb.setItem(n, 1, QtWidgets.QTableWidgetItem(self.opt.get_prefix_desc(n)))
         layout.addWidget(self.prefix_lb)
         layout.addWidget(self.prefix_tb)
 
@@ -78,7 +77,7 @@ class MainWindow(QMainWindow):
         self.options_chk_layout.setSpacing(30)
 
         self.wow64_chk = QtWidgets.QCheckBox("Enable WOW64")
-        self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland Driver")
+        self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland")
         self.console_chk = QtWidgets.QCheckBox("Show console")
 
         self.options_chk_layout.addWidget(self.wow64_chk)
@@ -117,6 +116,7 @@ class MainWindow(QMainWindow):
                 self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower(),
                 self.get_formated_locale(self.locale_ch.currentText()),
                 self.wow64_chk.isChecked(),
+                self.wayld_chk.isChecked(),
                 self.console_chk.isChecked()
             )
         )
@@ -129,9 +129,13 @@ class MainWindow(QMainWindow):
         self.run_layout.addWidget(self.run_btn, 1)
 
         layout.addLayout(self.run_layout)
-        if not self.loader.is_wine():
+        if self.opt.is_empty() or not self.loader.is_wine():
             self.run_btn.setEnabled(False)
-            self.run_btn.setText("ERROR: Wine not installed")
+
+            if not self.loader.is_wine():
+                self.run_btn.setText("ERROR: Wine not installed!")
+            else:
+                self.run_btn.setText("ERROR: Not prefixes found!")
 
         # Layout
         self.setLayout(layout)
@@ -140,7 +144,7 @@ class MainWindow(QMainWindow):
         self.widget.setLayout(layout)
         self.setCentralWidget(self.widget)
 
-    def launch_wine(self, option:str, prefix:str, locale:str, is_wow64:bool, is_console:bool) -> None:
+    def launch_wine(self, option:str, prefix:str, locale:str, is_wow64:bool, is_wayland:bool, is_console:bool) -> None:
         if is_console:
             self.console_window = console.ConsoleWindow()
             self.console_window.show()
@@ -153,14 +157,32 @@ class MainWindow(QMainWindow):
 
         self.run_btn.setEnabled(False)
         self.run_btn.setText(f"Running {self.run_ch.currentText()}...")
+
+        def on_error(message: str):
+            QMessageBox.critical(self,
+                "Failed to run application",
+                f"Could not run '{option}' with Wine in prefix '{prefix}'.\n"
+                f"{message}"
+            )
+
         def on_finished():
+            try:
+                self.launcher.process_finished.disconnect(on_finished)
+                self.launcher.error_occurred.disconnect(on_error)
+                if is_console:
+                    self.launcher.stdout_ready.disconnect(self.console_window.append_output)
+                    self.launcher.stderr_ready.disconnect(self.console_window.append_output)
+            except (RuntimeError, TypeError):
+                pass
+
             self.run_btn.setEnabled(True)
             self.run_btn.setText("Run")
             if is_console:
                 self.console_window.close()
+        self.launcher.error_occurred.connect(on_error)
         self.launcher.process_finished.connect(on_finished)
 
-        self.launcher.load(option, prefix, locale, is_wow64)
+        self.launcher.load(option, prefix, locale, is_wow64, is_wayland)
 
     def show_about(self) -> None:
         self.about_window = about.AboutWindow()
@@ -185,3 +207,24 @@ class MainWindow(QMainWindow):
                 return f"{lang}_{country.upper()}.UTF8"
         else:
             return "System default"
+
+    def get_rows(self) -> int:
+        self.prefixes_len = self.opt.get_prefix_len()
+        if self.prefixes_len > 5:
+            return 5
+        else:
+            return self.prefixes_len
+
+    def create_new_window(self):
+        self.new_window = MainWindow()
+        self.new_window.show()
+
+    def reload_gui(self):
+        self._restarting = True
+        self.close()
+        QTimer.singleShot(100, self.create_new_window)
+
+    def closeEvent(self, event):
+        if not self._restarting:
+            QApplication.quit()
+        super().closeEvent(event)

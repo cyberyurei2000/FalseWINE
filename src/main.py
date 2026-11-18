@@ -24,6 +24,7 @@ def main():
         style_file.close()
 
     window.show()
+    app.setQuitOnLastWindowClosed(False)
     app.exec()
 
 if __name__ == "__main__":
