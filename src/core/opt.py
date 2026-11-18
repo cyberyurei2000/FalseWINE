@@ -27,6 +27,9 @@ class Opt():
             with open(self.file_opt, "w", encoding="utf-8") as f:
                 yaml.safe_dump(self.placeholder, f, sort_keys=False)
 
+    def get_config(self) -> str:
+        return str(self.file_opt)
+
     def get_path(self) -> str:
         with open(self.file_opt, "r") as f:
             self.data = yaml.load(f, Loader=yaml.FullLoader)

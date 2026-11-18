@@ -3,10 +3,10 @@
 # https://opensource.org/license/bsd-3-clause
 
 from PySide6 import QtWidgets
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QIcon, QDesktopServices
 from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox
-from ui import about, console
+from ui import about, console, help
 from core import launcher, loader, opt
 import resources_rc
 
@@ -29,12 +29,13 @@ class MainWindow(QMainWindow):
         # Menubar
         self.menu = self.menuBar()
         self.general_menu = self.menu.addMenu("Menu")
-        self.general_menu.addAction("Edit configuration file")
+        self.general_menu.addAction("Edit configuration file", self.open_config)
         self.general_menu.addAction("Reload application", self.reload_gui)
         self.general_menu.addSeparator()
         self.general_menu.addAction("Exit", QApplication.quit)
 
         self.help_menu = self.menu.addMenu("Help")
+        self.help_menu.addAction("Open manual", self.show_help)
         self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
 
         # App
@@ -190,11 +191,14 @@ class MainWindow(QMainWindow):
         self.about_window.raise_()
         self.about_window.activateWindow()
 
-    def show_prefix(self) -> None:
-        self.prefix_window = prefix.PrefixWindow()
-        self.prefix_window.show()
-        self.prefix_window.raise_()
-        self.prefix_window.activateWindow()
+    def show_help(self) -> None:
+        self.help_window = help.HelpWindow()
+        self.help_window.show()
+        self.help_window.raise_()
+        self.help_window.activateWindow()
+
+    def open_config(self) -> None:
+        QDesktopServices.openUrl(QUrl.fromLocalFile(self.opt.get_config()))
 
     def get_formated_locale(self, locale:str) -> str:
         if locale != "System default":
