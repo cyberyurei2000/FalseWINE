@@ -18,7 +18,7 @@ def main():
     window = MainWindow()
     style_file = QtCore.QFile(":/styles/style.qss")
 
-    if style_file.open(QtCore.QIODevice.ReadOnly | QtCore.QIODevice.Text):
+    if style_file.open(QtCore.QIODevice.OpenModeFlag.ReadOnly | QtCore.QIODevice.OpenModeFlag.Text):
         stylesheet = bytes(style_file.readAll()).decode("utf-8")
         app.setStyleSheet(stylesheet)
         style_file.close()

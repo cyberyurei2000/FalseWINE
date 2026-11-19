@@ -18,7 +18,7 @@ class AboutWindow(QWidget):
         self.setWindowTitle("About FalseWINE")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
         self.setFixedSize(321, 291)
-        self.setWindowFlag(Qt.WindowMinimizeButtonHint, False)
+        self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)

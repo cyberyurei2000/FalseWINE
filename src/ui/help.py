@@ -16,7 +16,7 @@ class HelpWindow(QWidget):
         self.setWindowTitle("Help for FalseWINE")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
         self.setFixedSize(500, 400)
-        self.setWindowFlag(Qt.WindowMinimizeButtonHint, False)
+        self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
         #layout.setContentsMargins(0, 0, 0, 0)

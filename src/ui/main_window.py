@@ -43,12 +43,12 @@ class MainWindow(QMainWindow):
         self.prefix_tb = QtWidgets.QTableWidget()
         self.prefix_tb.setColumnCount(2)
         self.prefix_tb.setHorizontalHeaderLabels(["Prefix", "Description"])
-        self.prefix_tb.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
-        self.prefix_tb.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
-        self.prefix_tb.setSelectionMode(QtWidgets.QAbstractItemView.SingleSelection)
+        self.prefix_tb.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
+        self.prefix_tb.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.prefix_tb.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.prefix_tb.verticalHeader().setVisible(False)
-        self.prefix_tb.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeToContents)
-        self.prefix_tb.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.Stretch)
+        self.prefix_tb.horizontalHeader().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+        self.prefix_tb.horizontalHeader().setSectionResizeMode(1, QtWidgets.QHeaderView.ResizeMode.Stretch)
 
         self.generate_rows(self.prefix_tb)
         layout.addWidget(self.prefix_lb)
@@ -125,8 +125,8 @@ class MainWindow(QMainWindow):
             )
         )
         self.run_btn.setSizePolicy(
-            QtWidgets.QSizePolicy.Expanding,
-            QtWidgets.QSizePolicy.Fixed
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
         )
 
         self.run_layout.addLayout(self.sysinfo, 0)

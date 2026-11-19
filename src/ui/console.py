@@ -15,7 +15,7 @@ class ConsoleWindow(QWidget):
         self.setWindowTitle("Console")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
         self.resize(640, 320)
-        self.setWindowFlag(Qt.WindowMinimizeButtonHint, False)
+        self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
         layout.setContentsMargins(1, 1, 1, 1)
