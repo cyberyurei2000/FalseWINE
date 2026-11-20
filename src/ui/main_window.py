@@ -5,7 +5,7 @@
 from PySide6 import QtWidgets
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QIcon, QCloseEvent, QDesktopServices
-from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox
+from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox, QStyle
 from ui import about, console, help
 from core import launcher, loader, opt
 import resources_rc
@@ -25,6 +25,7 @@ class MainWindow(QMainWindow):
         self.setFixedSize(540, 420)
         layout = QtWidgets.QVBoxLayout()
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
+        self.proxy_style(self)
 
         # Menubar
         self.menu = self.menuBar()
@@ -62,21 +63,31 @@ class MainWindow(QMainWindow):
         self.options_box.setLayout(self.options)
 
         self.run_ch = QtWidgets.QComboBox()
+        self.run_ch.setObjectName("run_ch")
         self.run_ch.addItems(["explorer.exe", "wineconsole", "winecfg"])
         self.run_ch.setEditable(True)
+        self.run_ch.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
         self.options.addRow("Application: ", self.run_ch)
 
         self.locale_ch = QtWidgets.QComboBox()
         self.locale_ch.addItems(self.loader.get_cjk_locale())
+        self.locale_ch.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
         self.options.addRow("Locale: ", self.locale_ch)
 
         self.options_chk_layout = QtWidgets.QHBoxLayout()
-        self.options_chk_layout.setSpacing(28)
+        self.options_chk_layout.setSpacing(15)
 
         self.wow64_chk = QtWidgets.QCheckBox("Enable WOW64")
         self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland")
         self.console_chk = QtWidgets.QCheckBox("Show console")
         self.browse_btn = QtWidgets.QPushButton("Browse prefix")
+        self.browse_btn.setIcon(QIcon.fromTheme("folder-open"))
         self.browse_btn.clicked.connect(
             lambda checked=False: self.open_explorer(
                 self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower()
@@ -113,7 +124,7 @@ class MainWindow(QMainWindow):
         self.sysinfo.addStretch()
 
         self.run_btn = QtWidgets.QPushButton("Run")
-        self.run_btn.setObjectName("run_btn")
+        self.run_btn.setIcon(QIcon.fromTheme("debug-run"))
         self.run_btn.clicked.connect(
             lambda checked=False: self.launch_wine(
                 self.run_ch.currentText(),
@@ -212,6 +223,19 @@ class MainWindow(QMainWindow):
                 "Failed to open file explorer",
                 f"Could not open the file explorer in the {prefix} directory."
             )
+
+    def proxy_style(self, app: QMainWindow, h: int = 20, v: int = 8):
+        style = app.style()
+        orig = style.pixelMetric
+
+        def patched(metric: QStyle.PixelMetric, option: QtWidgets.QStyleOption = None, widget: QWidget = None):
+            if metric == QStyle.PixelMetric.PM_MenuBarHMargin:
+                return h
+            if metric == QStyle.PixelMetric.PM_MenuBarVMargin:
+                return v
+            return orig(metric, option, widget)
+
+        style.pixelMetric = patched
 
     def get_formated_locale(self, locale: str) -> str:
         if locale != "System default":

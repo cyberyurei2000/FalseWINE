@@ -17,7 +17,7 @@ class AboutWindow(QWidget):
 
         self.setWindowTitle("About FalseWINE")
         self.setWindowIcon(QIcon(":/icons/icon.png"))
-        self.setFixedSize(321, 291)
+        self.setFixedSize(321, 321)
         self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
@@ -43,7 +43,7 @@ class AboutWindow(QWidget):
         self.version.setObjectName("version")
         layout.addWidget(self.version)
 
-        self.copyright = QtWidgets.QLabel("Copyright 2026 © cyber_yurei2000")
+        self.copyright = QtWidgets.QLabel("© 2026 cyber_yurei2000")
         self.copyright.setObjectName("copyright")
         layout.addWidget(self.copyright)
 
@@ -51,7 +51,7 @@ class AboutWindow(QWidget):
         self.build.setObjectName("build")
         layout.addWidget(self.build)
 
-        self.license = QtWidgets.QLabel("\nThis application is licensed under the <strong>BSD 3-Clause " \
+        self.license = QtWidgets.QLabel("\nThis application is a free software licensed under the <strong>BSD 3-Clause " \
         "License</strong>. Check the license for more details.")
         self.license.setObjectName("license")
         self.license.setWordWrap(True)
