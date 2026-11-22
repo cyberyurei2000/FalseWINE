@@ -21,7 +21,8 @@ class Opt():
                     "name": "",
                     "desc": "",
                 }
-            ]
+            ],
+            "disable_case_sen": False
         }
 
         if not self.file_opt.exists():
@@ -36,7 +37,7 @@ class Opt():
             self.data = yaml.load(f, Loader=yaml.FullLoader)
             self.path = os.path.expanduser(self.data["prefix_path"])
 
-            if prefix ==  None:
+            if prefix == None:
                 return self.data["prefix_path"]
             else:
                 return f"{self.path}{prefix}"
@@ -45,6 +46,11 @@ class Opt():
         with open(self.file_opt, "r") as f:
             self.data = yaml.load(f, Loader=yaml.FullLoader)
             return self.data["prefixes"][0]["name"] == ""
+
+    def not_case_sensitivity(self) -> bool:
+        with open(self.file_opt, "r") as f:
+            self.data = yaml.load(f, Loader=yaml.FullLoader)
+            return self.data["disable_case_sen"]
 
     def get_prefix_name(self, n: int) -> str:
         if self.is_empty():
@@ -56,7 +62,7 @@ class Opt():
 
     def get_prefix_desc(self, n: int) -> str:
         if self.is_empty():
-            return "Add your prefixes in the config.yaml"
+            return "Add your prefixes in the configuration file"
         else:
             with open(self.file_opt, "r") as f:
                 self.data = yaml.load(f, Loader=yaml.FullLoader)

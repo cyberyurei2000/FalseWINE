@@ -51,7 +51,7 @@ class AboutWindow(QWidget):
         self.build.setObjectName("build")
         layout.addWidget(self.build)
 
-        self.license = QtWidgets.QLabel("\nThis application is a free software licensed under the <strong>BSD 3-Clause " \
+        self.license = QtWidgets.QLabel("\nThis application is free software released under the <strong>BSD 3-Clause " \
         "License</strong>. Check the license for more details.")
         self.license.setObjectName("license")
         self.license.setWordWrap(True)

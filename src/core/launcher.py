@@ -20,7 +20,11 @@ class Launcher(QObject):
         self.run = QProcess()
 
         self.env = QProcessEnvironment.systemEnvironment()
-        self.env.insert("WINEPREFIX", self.opt.get_path(prefix))
+        if self.opt.not_case_sensitivity():
+            self.env.insert("WINEPREFIX", self.opt.get_path(prefix).lower())
+        else:
+            self.env.insert("WINEPREFIX", self.opt.get_path(prefix))
+
         if is_wow64:
             self.env.insert("WINEARCH", "wow64")
         if is_wayland:

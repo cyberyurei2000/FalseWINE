@@ -6,7 +6,7 @@ from PySide6 import QtWidgets
 from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QIcon, QCloseEvent, QDesktopServices
 from PySide6.QtWidgets import QMainWindow, QApplication, QWidget, QMessageBox, QStyle
-from ui import about, console, help
+from ui import about, console
 from core import launcher, loader, opt
 import resources_rc
 
@@ -31,12 +31,11 @@ class MainWindow(QMainWindow):
         self.menu = self.menuBar()
         self.general_menu = self.menu.addMenu("Menu")
         self.general_menu.addAction("Edit configuration file", self.open_config)
-        self.general_menu.addAction("Reload application", self.reload_gui)
+        self.general_menu.addAction("Reload window", self.reload_gui)
         self.general_menu.addSeparator()
         self.general_menu.addAction("Exit", QApplication.quit)
 
         self.help_menu = self.menu.addMenu("Help")
-        self.help_menu.addAction("Open manual", self.show_help)
         self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
 
         # App
@@ -78,7 +77,7 @@ class MainWindow(QMainWindow):
             QtWidgets.QSizePolicy.Policy.Expanding,
             QtWidgets.QSizePolicy.Policy.Fixed
         )
-        self.options.addRow("Locale: ", self.locale_ch)
+        self.options.addRow("Locale (CJK): ", self.locale_ch)
 
         self.options_chk_layout = QtWidgets.QHBoxLayout()
         self.options_chk_layout.setSpacing(15)
@@ -90,7 +89,7 @@ class MainWindow(QMainWindow):
         self.browse_btn.setIcon(QIcon.fromTheme("folder-open"))
         self.browse_btn.clicked.connect(
             lambda checked=False: self.open_explorer(
-                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower()
+                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text()
             )
         )
 
@@ -128,7 +127,7 @@ class MainWindow(QMainWindow):
         self.run_btn.clicked.connect(
             lambda checked=False: self.launch_wine(
                 self.run_ch.currentText(),
-                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text().lower(),
+                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text(),
                 self.get_formated_locale(self.locale_ch.currentText()),
                 self.wow64_chk.isChecked(),
                 self.wayld_chk.isChecked(),
@@ -206,17 +205,15 @@ class MainWindow(QMainWindow):
         self.about_window.raise_()
         self.about_window.activateWindow()
 
-    def show_help(self) -> None:
-        self.help_window = help.HelpWindow()
-        self.help_window.show()
-        self.help_window.raise_()
-        self.help_window.activateWindow()
-
     def open_config(self) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(self.opt.get_config()))
 
     def open_explorer(self, prefix: str) -> None:
-        self.path = self.opt.get_path(prefix)
+        if self.opt.not_case_sensitivity():
+            self.path = self.opt.get_path(prefix.lower())
+        else:
+            self.path = self.opt.get_path(prefix)
+
         self.success = QDesktopServices.openUrl(QUrl.fromLocalFile(self.path))
         if not self.success:
             QMessageBox.critical(self,
@@ -250,7 +247,7 @@ class MainWindow(QMainWindow):
             return "System default"
 
     def generate_rows(self, table: QtWidgets.QTableWidget) -> None:
-        self.prefixes_len = min(5, self.opt.get_prefix_len())
+        self.prefixes_len = self.opt.get_prefix_len()
 
         table.setRowCount(self.prefixes_len)
         table.selectRow(0)

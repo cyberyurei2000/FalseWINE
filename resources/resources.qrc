@@ -6,6 +6,5 @@
     <file>icons/wine_icon.png</file>
     <file>images/banner.webp</file>
     <file>styles/style.qss</file>
-    <file>html/help.html</file>
 </qresource>
 </RCC>
