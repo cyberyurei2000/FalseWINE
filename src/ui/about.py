@@ -21,7 +21,7 @@ class AboutWindow(QWidget):
         self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 
         layout = QtWidgets.QVBoxLayout()
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 5)
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
 
         self.banner_pic = QPixmap(":/images/banner.webp")
@@ -57,6 +57,7 @@ class AboutWindow(QWidget):
         self.license.setWordWrap(True)
         layout.addWidget(self.license)
 
+        layout.addStretch()
         self.close_btn = QtWidgets.QPushButton("Close")
         self.close_btn.setObjectName("close_btn")
         self.close_btn.clicked.connect(self.close)

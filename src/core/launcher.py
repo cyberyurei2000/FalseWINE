@@ -19,20 +19,17 @@ class Launcher(QObject):
     def load(self, option: str, prefix: str, locale: str, is_wow64: bool, is_wayland: bool) -> None:
         self.run = QProcess()
 
-        self.env = QProcessEnvironment.systemEnvironment()
-        if self.opt.not_case_sensitivity():
-            self.env.insert("WINEPREFIX", self.opt.get_path(prefix).lower())
-        else:
-            self.env.insert("WINEPREFIX", self.opt.get_path(prefix))
+        env = QProcessEnvironment.systemEnvironment()
+        env.insert("WINEPREFIX", self.opt.get_path(prefix))
 
         if is_wow64:
-            self.env.insert("WINEARCH", "wow64")
+            env.insert("WINEARCH", "wow64")
         if is_wayland:
-            self.env.remove("DISPLAY")
+            env.remove("DISPLAY")
         if locale != "System default":
-            self.env.insert("LC_ALL", locale)
+            env.insert("LC_ALL", locale)
 
-        self.run.setProcessEnvironment(self.env)
+        self.run.setProcessEnvironment(env)
 
         self.run.readyReadStandardOutput.connect(self.handle_stdout)
         self.run.readyReadStandardError.connect(self.handle_stderr)
@@ -41,16 +38,16 @@ class Launcher(QObject):
         self.run.start("wine", [option])
 
     def handle_stdout(self) -> None:
-        self.data_out = self.run.readAllStandardOutput()
-        self.text_out = self.data_out.data().decode("utf-8", errors="replace")
-        if self.text_out:
-            self.stdout_ready.emit(self.text_out)
+        data_out = self.run.readAllStandardOutput()
+        text_out = data_out.data().decode("utf-8", errors="replace")
+        if text_out:
+            self.stdout_ready.emit(text_out)
 
     def handle_stderr(self) -> None:
-        self.data_err = self.run.readAllStandardError()
-        self.text_err = self.data_err.data().decode("utf-8", errors="replace")
-        if self.text_err:
-            self.stderr_ready.emit(self.text_err)
+        data_err = self.run.readAllStandardError()
+        text_err = data_err.data().decode("utf-8", errors="replace")
+        if text_err:
+            self.stderr_ready.emit(text_err)
 
     def handle_finished(self, exit_code: int, exit_status: object) -> None:
         if exit_status == QProcess.ExitStatus.NormalExit and exit_code != 0:

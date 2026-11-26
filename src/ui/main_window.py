@@ -19,10 +19,12 @@ class MainWindow(QMainWindow):
         self.loader = loader.Loader()
         self.opt = opt.Opt()
 
+        APP_ICON = QIcon(":/icons/icon.png")
+
         # Window
         self.setWindowTitle("FalseWINE")
-        self.setWindowIcon(QIcon(":/icons/icon.png"))
-        self.setFixedSize(540, 420)
+        self.setWindowIcon(APP_ICON)
+        self.setFixedSize(540, 460)
         layout = QtWidgets.QVBoxLayout()
         layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.proxy_style(self)
@@ -36,7 +38,7 @@ class MainWindow(QMainWindow):
         self.general_menu.addAction("Exit", QApplication.quit)
 
         self.help_menu = self.menu.addMenu("Help")
-        self.help_menu.addAction(QIcon(":/icons/icon.png"), "About", self.show_about)
+        self.help_menu.addAction(APP_ICON, "About", self.show_about)
 
         # App
         self.prefix_lb = QtWidgets.QLabel("Select a wine prefix below:")
@@ -61,6 +63,28 @@ class MainWindow(QMainWindow):
         self.options = QtWidgets.QFormLayout()
         self.options_box.setLayout(self.options)
 
+        self.path_fd_layout = QtWidgets.QHBoxLayout()
+
+        self.path_fd = QtWidgets.QLineEdit()
+        self.path_fd.setReadOnly(True)
+        self.show_path(self.path_fd, self.prefix_tb)
+        self.path_fd.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.path_fd_layout.addWidget(self.path_fd)
+
+        self.browse_btn = QtWidgets.QPushButton("Browse prefix")
+        self.browse_btn.setIcon(QIcon.fromTheme("folder-open"))
+        self.browse_btn.clicked.connect(
+            lambda checked=False: self.open_explorer(
+                self.get_prefix(self.prefix_tb)
+            )
+        )
+        self.path_fd_layout.addWidget(self.browse_btn)
+
+        self.options.addRow("Prefix path: ", self.path_fd_layout)
+
         self.run_ch = QtWidgets.QComboBox()
         self.run_ch.setObjectName("run_ch")
         self.run_ch.addItems(["explorer.exe", "wineconsole", "winecfg"])
@@ -80,24 +104,15 @@ class MainWindow(QMainWindow):
         self.options.addRow("Locale (CJK): ", self.locale_ch)
 
         self.options_chk_layout = QtWidgets.QHBoxLayout()
-        self.options_chk_layout.setSpacing(15)
+        self.options_chk_layout.setSpacing(50)
 
-        self.wow64_chk = QtWidgets.QCheckBox("Enable WOW64")
+        self.wow64_chk = QtWidgets.QCheckBox("32-bit Mode (WoW64)")
         self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland")
         self.console_chk = QtWidgets.QCheckBox("Show console")
-        self.browse_btn = QtWidgets.QPushButton("Browse prefix")
-        self.browse_btn.setIcon(QIcon.fromTheme("folder-open"))
-        self.browse_btn.clicked.connect(
-            lambda checked=False: self.open_explorer(
-                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text()
-            )
-        )
 
         self.options_chk_layout.addWidget(self.wow64_chk)
         self.options_chk_layout.addWidget(self.wayld_chk)
         self.options_chk_layout.addWidget(self.console_chk)
-        self.options_chk_layout.addWidget(self.browse_btn)
-
         self.options_chk_layout.addStretch()
         self.options.addRow(self.options_chk_layout)
 
@@ -127,7 +142,7 @@ class MainWindow(QMainWindow):
         self.run_btn.clicked.connect(
             lambda checked=False: self.launch_wine(
                 self.run_ch.currentText(),
-                self.prefix_tb.item(self.prefix_tb.currentRow(), 0).text(),
+                self.get_prefix(self.prefix_tb),
                 self.get_formated_locale(self.locale_ch.currentText()),
                 self.wow64_chk.isChecked(),
                 self.wayld_chk.isChecked(),
@@ -152,9 +167,12 @@ class MainWindow(QMainWindow):
             else:
                 self.run_btn.setText("ERROR: Prefixes not found!")
 
-        # Layout
-        self.setLayout(layout)
+        # Event
+        self.prefix_tb.currentItemChanged.connect(
+            lambda checked=False: self.show_path(self.path_fd, self.prefix_tb)
+        )
 
+        # Layout
         self.widget = QWidget()
         self.widget.setLayout(layout)
         self.setCentralWidget(self.widget)
@@ -210,12 +228,12 @@ class MainWindow(QMainWindow):
 
     def open_explorer(self, prefix: str) -> None:
         if self.opt.not_case_sensitivity():
-            self.path = self.opt.get_path(prefix.lower())
+            path = self.opt.get_path(prefix.lower())
         else:
-            self.path = self.opt.get_path(prefix)
+            path = self.opt.get_path(prefix)
 
-        self.success = QDesktopServices.openUrl(QUrl.fromLocalFile(self.path))
-        if not self.success:
+        success = QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+        if not success:
             QMessageBox.critical(self,
                 "Failed to open file explorer",
                 f"Could not open the file explorer in the {prefix} directory."
@@ -246,18 +264,25 @@ class MainWindow(QMainWindow):
         else:
             return "System default"
 
-    def generate_rows(self, table: QtWidgets.QTableWidget) -> None:
-        self.prefixes_len = self.opt.get_prefix_len()
+    def get_prefix(self, table: QtWidgets.QTableWidget) -> str:
+        return table.item(table.currentRow(), 0).text()
 
-        table.setRowCount(self.prefixes_len)
+    def show_path(self, input: QtWidgets.QLineEdit, table: QtWidgets.QTableWidget) -> None:
+        input.setText(self.opt.get_path(self.get_prefix(table)))
+
+    def generate_rows(self, table: QtWidgets.QTableWidget) -> None:
+        prefixes_len = self.opt.get_prefix_len()
+
+        table.setRowCount(prefixes_len)
         table.selectRow(0)
-        for n in range(self.prefixes_len):
+        for n in range(prefixes_len):
             table.setItem(n, 0, QtWidgets.QTableWidgetItem(self.opt.get_prefix_name(n)))
             table.setItem(n, 1, QtWidgets.QTableWidgetItem(self.opt.get_prefix_desc(n)))
 
     def create_new_window(self):
-        self.new_window = MainWindow()
-        self.new_window.show()
+        new_window = MainWindow()
+        new_window.show()
+        self.deleteLater()
 
     def reload_gui(self):
         self._restarting = True
