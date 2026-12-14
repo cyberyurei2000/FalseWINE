@@ -39,7 +39,7 @@ class AboutWindow(QWidget):
         self.line.setObjectName("separator")
         layout.addWidget(self.line)
 
-        self.version = QtWidgets.QLabel("Version 1.00-alpha")
+        self.version = QtWidgets.QLabel("Version 1.00")
         self.version.setObjectName("version")
         layout.addWidget(self.version)
 
@@ -51,8 +51,8 @@ class AboutWindow(QWidget):
         self.build.setObjectName("build")
         layout.addWidget(self.build)
 
-        self.license = QtWidgets.QLabel("\nThis application is free software released under the <strong>BSD 3-Clause " \
-        "License</strong>. Check the license for more details.")
+        self.license = QtWidgets.QLabel("\nThis application is free software released as-is under the " \
+        "<strong>BSD 3-Clause License</strong>. Check the license for more details.")
         self.license.setObjectName("license")
         self.license.setWordWrap(True)
         layout.addWidget(self.license)
