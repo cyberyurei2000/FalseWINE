@@ -3,6 +3,7 @@
 # https://opensource.org/license/bsd-3-clause
 
 from PySide6.QtCore import QProcess, QProcessEnvironment, QObject, Signal
+from core.loader import Loader
 from core.opt import Opt
 
 
@@ -15,6 +16,7 @@ class Launcher(QObject):
     def __init__(self):
         super(Launcher, self).__init__()
         self.opt = Opt()
+        self.loader = Loader()
 
     def load(self, option: str, prefix: str, locale: str, is_wow64: bool, is_wayland: bool) -> None:
         self.run = QProcess()
@@ -35,7 +37,10 @@ class Launcher(QObject):
         self.run.readyReadStandardError.connect(self.handle_stderr)
         self.run.finished.connect(self.handle_finished)
         self.run.errorOccurred.connect(self.handle_error)
-        self.run.start("wine", [option])
+        if self.loader.is_linux():
+            self.run.start("wine", [option])
+        else:
+            self.run.start("wine64.bin", [option])
 
     def handle_stdout(self) -> None:
         data_out = self.run.readAllStandardOutput()

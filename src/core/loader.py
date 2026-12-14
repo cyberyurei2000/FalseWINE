@@ -14,11 +14,14 @@ class Loader():
     def is_kde(self) -> bool:
         return os.environ.get("XDG_CURRENT_DESKTOP") == "KDE"
 
-    def is_wine(self) -> bool:
-        return shutil.which("wine") is not None
-
     def is_linux(self) -> bool:
         return platform.system() == "Linux"
+
+    def is_wine(self) -> bool:
+        if self.is_linux():
+            return shutil.which("wine") is not None
+        else:
+            return shutil.which("wine64.bin") is not None
 
     def get_sys(self) -> str:
         if self.is_linux():
@@ -28,13 +31,17 @@ class Loader():
 
     def get_winever(self) -> str:
         self.winever = ""
+        if self.is_linux():
+            self.wine_cmd = str(shutil.which("wine"))
+        else:
+            self.wine_cmd = str(shutil.which("wine64.bin"))
 
         if not self.is_wine():
             self.winever += " Not installed"
         else:
             try:
                 cmd = subprocess.run(
-                    [str(shutil.which("wine")), "--version"],
+                    [self.wine_cmd, "--version"],
                     capture_output=True, text=True, timeout=5
                 )
                 if cmd.returncode == 0:
