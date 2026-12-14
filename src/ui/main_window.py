@@ -224,7 +224,10 @@ class MainWindow(QMainWindow):
         self.about_window.activateWindow()
 
     def open_config(self) -> None:
-        QDesktopServices.openUrl(QUrl.fromLocalFile(self.opt.get_config()))
+        if self.loader.is_linux():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(self.opt.get_config()))
+        else:
+            self.launcher.load_config_bsd(self.opt.get_config())
 
     def open_explorer(self, prefix: str) -> None:
         if self.opt.not_case_sensitivity():

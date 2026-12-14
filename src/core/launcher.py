@@ -64,3 +64,6 @@ class Launcher(QObject):
         else:
             self.error_occurred.emit(self.run.errorString())
         self.process_finished.emit()
+
+    def load_config_bsd(self, config_path: str) -> None:
+        QProcess.startDetached("xdg-open", [config_path])
