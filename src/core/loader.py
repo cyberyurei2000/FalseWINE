@@ -68,7 +68,13 @@ class Loader():
                 text=True,
                 check=True
             )
-            self.locales = self.cmd.stdout.lower().splitlines()
+            locales_full = self.cmd.stdout.lower().splitlines()
+            self.locales = [
+                loc for loc in locales_full
+                if "utf8" in loc.lower().replace("-", "").replace("_", "")
+                or loc.lower().endswith((".utf-8", ".utf8"))
+            ]
+            self.locales = [loc.lower() for loc in self.locales]
         except:
             return []
 
