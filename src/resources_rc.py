@@ -1,6 +1,6 @@
 # Resource object code (Python 3)
 # Created by: object code
-# Created by: The Resource Compiler for Qt version 6.12.0
+# Created by: The Resource Compiler for Qt version 6.12.1
 # WARNING! All changes made in this file will be lost!
 
 from PySide6 import QtCore
@@ -1901,44 +1901,88 @@ l\xd6\xa7P\x22a\xef\x0a@+\x18D)\x17R\xcd\
 \xaa\x07zF| g\x0a\x8ak\x92\xc7\xb8\x8b\x058\
 \xce\x8dw\x8c\xb2\x0dC\xb1)\x11\x16\xaf.Ae\x88\
 \x05\
-\x00\x00\x023\
+\x00\x00\x04\xfe\
 /\
-* MAIN */\x0aQMenu:\
-:icon {\x0a    padd\
-ing-left: 1px;\x0a}\
-\x0a\x0a/* ABOUT */\x0aQL\
-abel#title {\x0a   \
- font-size: 12pt\
-;\x0a    font-weigh\
-t: bold;\x0a    mar\
-gin-left: 3px;\x0a}\
-\x0a\x0aQFrame#separat\
-or {\x0a    margin-\
-left: 6px;\x0a    m\
-argin-right: 6px\
-;\x0a}\x0a\x0aQLabel#vers\
-ion {\x0a    margin\
--left: 5px;\x0a    \
-margin-right: 5p\
-x;\x0a}\x0a\x0aQLabel#cop\
-yright {\x0a    mar\
-gin-left: 5px;\x0a \
-   margin-right:\
- 5px;\x0a}\x0a\x0aQLabel#\
-build {\x0a    marg\
-in-left: 5px;\x0a  \
-  margin-right: \
-5px;\x0a}\x0a\x0aQLabel#l\
-icense {\x0a    mar\
-gin-left: 5px;\x0a \
-   margin-right:\
- 5px;\x0a}\x0a\x0aQPushBu\
-tton#close_btn {\
+* MAIN */\x0aQMenuB\
+ar {\x0a    border-\
+bottom: 1px soli\
+d gray;\x0a}\x0a\x0aQMenu\
+Bar::item {\x0a    \
+padding: 2px;\x0a  \
+  border: 2px so\
+lid transparent;\
+\x0a}\x0a\x0aQMenuBar::it\
+em:selected {\x0a  \
+  background-col\
+or: MediumPurple\
+;\x0a    color: whi\
+te;\x0a    border: \
+2px solid transp\
+arent;\x0a}\x0a\x0aQMenuB\
+ar::item:pressed\
+ {\x0a    backgroun\
+d-color: MediumP\
+urple;\x0a    color\
+: white;\x0a    bor\
+der: 2px solid t\
+ransparent;\x0a}\x0a\x0aQ\
+Menu::item {\x0a   \
+ padding-top: 5p\
+x;\x0a    padding-b\
+ottom: 5px;\x0a    \
+padding-left: 7p\
+x;\x0a    padding-r\
+ight: 7px;\x0a}\x0a\x0aQM\
+enu::item:select\
+ed {\x0a    backgro\
+und-color: Mediu\
+mPurple;\x0a    col\
+or: white;\x0a}\x0a\x0aQM\
+enu::icon {\x0a    \
+padding-left: 10\
+px;\x0a}\x0a\x0aQTableWid\
+get::item:select\
+ed {\x0a    backgro\
+und-color: Mediu\
+mPurple;\x0a    col\
+or: white;\x0a}\x0a\x0aQC\
+omboBox QAbstrac\
+tItemView {\x0a    \
+selection-backgr\
+ound-color: Medi\
+umPurple;\x0a}\x0a\x0a/* \
+ABOUT */\x0aQLabel#\
+title {\x0a    font\
+-size: 12pt;\x0a   \
+ font-weight: bo\
+ld;\x0a    margin-l\
+eft: 3px;\x0a}\x0a\x0aQFr\
+ame#separator {\x0a\
+    margin-left:\
+ 6px;\x0a    margin\
+-right: 6px;\x0a}\x0a\x0a\
+QLabel#version {\
 \x0a    margin-left\
 : 5px;\x0a    margi\
-n-right: 5px;\x0a  \
-  padding: 8px;\x0a\
-}\x0a\
+n-right: 5px;\x0a}\x0a\
+\x0aQLabel#copyrigh\
+t {\x0a    margin-l\
+eft: 5px;\x0a    ma\
+rgin-right: 5px;\
+\x0a}\x0a\x0aQLabel#build\
+ {\x0a    margin-le\
+ft: 5px;\x0a    mar\
+gin-right: 5px;\x0a\
+}\x0a\x0aQLabel#licens\
+e {\x0a    margin-l\
+eft: 5px;\x0a    ma\
+rgin-right: 5px;\
+\x0a}\x0a\x0aQPushButton#\
+close_btn {\x0a    \
+margin-left: 5px\
+;\x0a    margin-rig\
+ht: 5px;\x0a    pad\
+ding: 4px;\x0a}\x0a\
 \x00\x00\x14\x0f\
 \x89\
 PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\
@@ -66649,16 +66693,16 @@ qt_resource_struct = b"\
 \x00\x00\x00\x10\x00\x02\x00\x00\x00\x01\x00\x00\x00\x04\
 \x00\x00\x00\x00\x00\x00\x00\x00\
 \x00\x00\x00P\x00\x00\x00\x00\x00\x01\x00\x00vF\
-\x00\x00\x01\xa1\xf6\xa1\x93`\
+\x00\x00\x01\xa2\xb0\x0d[Z\
 \x00\x00\x004\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\
 \x00\x00\x01\xa1\xb4\xc7\x99T\
-\x00\x00\x00h\x00\x00\x00\x00\x00\x01\x00\x00x}\
+\x00\x00\x00h\x00\x00\x00\x00\x00\x01\x00\x00{H\
 \x00\x00\x01\xa1\xf6\x98H\x84\
-\x00\x00\x00\xa0\x00\x00\x00\x00\x00\x01\x00\x00\x91\xf7\
+\x00\x00\x00\xa0\x00\x00\x00\x00\x00\x01\x00\x00\x94\xc2\
 \x00\x00\x01\xa1\xc8WC\xca\
-\x00\x00\x00\x82\x00\x00\x00\x00\x00\x01\x00\x00\x8c\x90\
+\x00\x00\x00\x82\x00\x00\x00\x00\x00\x01\x00\x00\x8f[\
 \x00\x00\x01\xa1\xd3jdh\
-\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x01\x00\x00\x96\xcd\
+\x00\x00\x00\xc0\x00\x00\x00\x00\x00\x01\x00\x00\x99\x98\
 \x00\x00\x01\xa1\x8a\xb2+\xc3\
 "
 

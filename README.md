@@ -7,6 +7,26 @@ A wine frontend and launcher based on prefixes for Linux and BSD.
 
 ![Screenshot](./docs/assets/screenshot.png)
 
+## Compatibility
+
+This application only supports Linux and FreeBSD (version 15 or above).
+
+## Setup
+
+Create a configuration file and add your wine prefix path and prefixes, which can be done by the **Edit configuration file**
+option in the menubar or create config.yaml in the same directory as the executable (This application for now
+does not support XDG directory structure).
+
+```yaml
+prefix_path: ~/.local/share/wine/
+prefixes:
+- name: 'Prefix1'
+  desc: 'Description for prefix1.'
+- name: 'Prefix2'
+  desc: 'Description for prefix2.'
+disable_case_sen: true
+```
+
 ## License
 
 This project is licensed under the __BSD 3-Clause License__ - See the [LICENSE](./LICENSE) file for more details.
