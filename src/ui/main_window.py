@@ -296,7 +296,8 @@ class MainWindow(QMainWindow):
         return table.item(table.currentRow(), 0).text()
 
     def show_path(self, input: QtWidgets.QLineEdit, table: QtWidgets.QTableWidget) -> None:
-        input.setText(self.opt.get_path(self.get_prefix(table)))
+        if not self.opt.is_empty():
+            input.setText(self.opt.get_path(self.get_prefix(table)))
 
     def generate_rows(self, table: QtWidgets.QTableWidget) -> None:
         prefixes_len = self.opt.get_prefix_len()

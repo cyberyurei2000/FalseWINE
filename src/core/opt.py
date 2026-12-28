@@ -32,6 +32,11 @@ class Opt():
     def get_config(self) -> str:
         return str(self.file_opt)
 
+    def is_empty(self) -> bool:
+        with open(self.file_opt, "r") as f:
+            data = yaml.load(f, Loader=yaml.FullLoader)
+            return data["prefixes"][0]["name"] == ""
+
     def get_path(self, prefix: str | None = None) -> str:
         with open(self.file_opt, "r") as f:
             data = yaml.load(f, Loader=yaml.FullLoader)
@@ -44,11 +49,6 @@ class Opt():
                     return f"{path}{prefix.lower()}"
                 else:
                     return f"{path}{prefix}"
-
-    def is_empty(self) -> bool:
-        with open(self.file_opt, "r") as f:
-            data = yaml.load(f, Loader=yaml.FullLoader)
-            return data["prefixes"][0]["name"] == ""
 
     def not_case_sensitivity(self) -> bool:
         with open(self.file_opt, "r") as f:
