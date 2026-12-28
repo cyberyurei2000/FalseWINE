@@ -1,4 +1,4 @@
-# Copyright (c) cyberyurei2000 2026
+# Copyright (c) cyberyurei2000 2026-2027
 # Released under the BSD 3-Clause License
 # https://opensource.org/license/bsd-3-clause
 
@@ -57,11 +57,12 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.prefix_tb)
 
         # Options
-        self.options_box = QtWidgets.QGroupBox("Options")
+        self.options_box = QtWidgets.QTabWidget()
         layout.addWidget(self.options_box)
 
-        self.options = QtWidgets.QFormLayout()
-        self.options_box.setLayout(self.options)
+        self.general_tab = QWidget()
+        self.general_opt = QtWidgets.QFormLayout()
+        self.general_tab.setLayout(self.general_opt)
 
         self.path_fd_layout = QtWidgets.QHBoxLayout()
 
@@ -83,7 +84,7 @@ class MainWindow(QMainWindow):
         )
         self.path_fd_layout.addWidget(self.browse_btn)
 
-        self.options.addRow("Prefix path: ", self.path_fd_layout)
+        self.general_opt.addRow("Prefix path: ", self.path_fd_layout)
 
         self.run_ch = QtWidgets.QComboBox()
         self.run_ch.setObjectName("run_ch")
@@ -93,7 +94,21 @@ class MainWindow(QMainWindow):
             QtWidgets.QSizePolicy.Policy.Expanding,
             QtWidgets.QSizePolicy.Policy.Fixed
         )
-        self.options.addRow("Application: ", self.run_ch)
+        self.general_opt.addRow("Application: ", self.run_ch)
+
+        self.mode_ch = QtWidgets.QComboBox()
+        self.mode_ch.addItems(["64-bit", "32-bit (WOW64)"])
+        self.mode_ch.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.general_opt.addRow("Mode: ", self.mode_ch)
+
+        self.options_box.addTab(self.general_tab, "Options")
+
+        self.advanced_tab = QWidget()
+        self.advanced_opt = QtWidgets.QFormLayout()
+        self.advanced_tab.setLayout(self.advanced_opt)
 
         self.locale_ch = QtWidgets.QComboBox()
         self.locale_ch.addItems(self.loader.get_cjk_locale())
@@ -101,20 +116,27 @@ class MainWindow(QMainWindow):
             QtWidgets.QSizePolicy.Policy.Expanding,
             QtWidgets.QSizePolicy.Policy.Fixed
         )
-        self.options.addRow("Locale (CJK): ", self.locale_ch)
+        self.advanced_opt.addRow("Locale (CJK): ", self.locale_ch)
 
-        self.options_chk_layout = QtWidgets.QHBoxLayout()
-        self.options_chk_layout.setSpacing(50)
+        self.display_ch = QtWidgets.QComboBox()
+        self.display_ch.addItems(["Default", "Wayland"])
+        self.display_ch.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.advanced_opt.addRow("Display: ", self.display_ch)
 
-        self.wow64_chk = QtWidgets.QCheckBox("32-bit Mode (WoW64)")
-        self.wayld_chk = QtWidgets.QCheckBox("Enable Wayland")
+        self.dll_fd = QtWidgets.QLineEdit()
+        self.dll_fd.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Fixed
+        )
+        self.advanced_opt.addRow("DLL overrides: ", self.dll_fd)
+
         self.console_chk = QtWidgets.QCheckBox("Show console")
+        self.advanced_opt.addRow(self.console_chk)
 
-        self.options_chk_layout.addWidget(self.wow64_chk)
-        self.options_chk_layout.addWidget(self.wayld_chk)
-        self.options_chk_layout.addWidget(self.console_chk)
-        self.options_chk_layout.addStretch()
-        self.options.addRow(self.options_chk_layout)
+        self.options_box.addTab(self.advanced_tab, "Advanced")
 
         # Run
         self.run_layout = QtWidgets.QHBoxLayout()
@@ -144,9 +166,10 @@ class MainWindow(QMainWindow):
                 self.run_ch.currentText(),
                 self.get_prefix(self.prefix_tb),
                 self.get_formated_locale(self.locale_ch.currentText()),
-                self.wow64_chk.isChecked(),
-                self.wayld_chk.isChecked(),
-                self.console_chk.isChecked()
+                self.mode_ch.currentIndex(),
+                self.display_ch.currentIndex(),
+                self.console_chk.isChecked(),
+                self.dll_fd.text()
             )
         )
         self.run_btn.setSizePolicy(
@@ -177,7 +200,9 @@ class MainWindow(QMainWindow):
         self.widget.setLayout(layout)
         self.setCentralWidget(self.widget)
 
-    def launch_wine(self, option: str, prefix: str, locale: str, is_wow64: bool, is_wayland: bool, is_console: bool) -> None:
+    def launch_wine(
+        self, option: str, prefix: str, locale: str, is_wow64: int, is_wayland: int, is_console: bool, dllover: str
+    ) -> None:
         if is_console:
             self.console_window = console.ConsoleWindow()
             self.console_window.show()
@@ -215,7 +240,7 @@ class MainWindow(QMainWindow):
         self.launcher.error_occurred.connect(on_error)
         self.launcher.process_finished.connect(on_finished)
 
-        self.launcher.load(option, prefix, locale, is_wow64, is_wayland)
+        self.launcher.load(option, prefix, locale, is_wow64, is_wayland, dllover)
 
     def show_about(self) -> None:
         self.about_window = about.AboutWindow()

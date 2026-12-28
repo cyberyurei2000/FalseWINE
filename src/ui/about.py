@@ -1,4 +1,4 @@
-# Copyright (c) cyberyurei2000 2026
+# Copyright (c) cyberyurei2000 2026-2027
 # Released under the BSD 3-Clause License
 # https://opensource.org/license/bsd-3-clause
 
@@ -39,11 +39,11 @@ class AboutWindow(QWidget):
         self.line.setObjectName("separator")
         layout.addWidget(self.line)
 
-        self.version = QtWidgets.QLabel("Version 1.00")
+        self.version = QtWidgets.QLabel("Version 1.00a")
         self.version.setObjectName("version")
         layout.addWidget(self.version)
 
-        self.copyright = QtWidgets.QLabel("© 2026 cyber_yurei2000")
+        self.copyright = QtWidgets.QLabel("© 2026-2027 cyber_yurei2000")
         self.copyright.setObjectName("copyright")
         layout.addWidget(self.copyright)
 

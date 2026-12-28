@@ -1,4 +1,4 @@
-# Copyright (c) cyberyurei2000 2026
+# Copyright (c) cyberyurei2000 2026-2027
 # Released under the BSD 3-Clause License
 # https://opensource.org/license/bsd-3-clause
 
@@ -18,15 +18,17 @@ class Launcher(QObject):
         self.opt = Opt()
         self.loader = Loader()
 
-    def load(self, option: str, prefix: str, locale: str, is_wow64: bool, is_wayland: bool) -> None:
+    def load(self, option: str, prefix: str, locale: str, is_wow64: int, is_wayland: int, dllover: str) -> None:
         self.run = QProcess()
 
         env = QProcessEnvironment.systemEnvironment()
         env.insert("WINEPREFIX", self.opt.get_path(prefix))
 
-        if is_wow64:
+        if is_wow64 == 1:
             env.insert("WINEARCH", "wow64")
-        if is_wayland:
+        if dllover != "":
+            env.insert("WINEDLLOVERRIDES", dllover)
+        if is_wayland == 1:
             env.remove("DISPLAY")
         if locale != "System default":
             env.insert("LC_ALL", locale)

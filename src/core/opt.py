@@ -1,4 +1,4 @@
-# Copyright (c) cyberyurei2000 2026
+# Copyright (c) cyberyurei2000 2026-2027
 # Released under the BSD 3-Clause License
 # https://opensource.org/license/bsd-3-clause
 
@@ -69,7 +69,12 @@ class Opt():
         else:
             with open(self.file_opt, "r") as f:
                 data = yaml.load(f, Loader=yaml.FullLoader)
-                return data["prefixes"][n]["desc"]
+                desc = data["prefixes"][n]["desc"]
+
+                if desc == "":
+                    return "Description not provided"
+                else:
+                    return desc
 
     def get_prefix_len(self) -> int:
         with open(self.file_opt, "r") as f:

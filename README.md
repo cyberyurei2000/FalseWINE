@@ -29,7 +29,7 @@ prefixes:
 disable_case_sen: true
 ```
 
-> NOTE: This application for now does not support XDG directory structure.
+> NOTE: For now, this application does not support XDG directory structure, since it was made to be portable.
 
 ## License
 
