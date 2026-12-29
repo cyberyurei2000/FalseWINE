@@ -13,7 +13,7 @@ class ConsoleWindow(QWidget):
         super(ConsoleWindow, self).__init__()
 
         self.setWindowTitle("Console")
-        self.setWindowIcon(QIcon(":/icons/icon.png"))
+        self.setWindowIcon(QIcon(":/icons/icon.webp"))
         self.resize(640, 320)
         self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 

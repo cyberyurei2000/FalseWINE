@@ -3,7 +3,7 @@
 # https://opensource.org/license/bsd-3-clause
 
 import yaml
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import os
 
 
@@ -80,3 +80,6 @@ class Opt():
         with open(self.file_opt, "r") as f:
             data = yaml.load(f, Loader=yaml.FullLoader)
             return len(data["prefixes"])
+
+    def format_path(self, path: str) -> str:
+        return PureWindowsPath(path).name

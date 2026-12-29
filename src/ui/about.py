@@ -16,7 +16,7 @@ class AboutWindow(QWidget):
         self.loader = Loader()
 
         self.setWindowTitle("About FalseWINE")
-        self.setWindowIcon(QIcon(":/icons/icon.png"))
+        self.setWindowIcon(QIcon(":/icons/icon.webp"))
         self.setFixedSize(321, 321)
         self.setWindowFlag(Qt.WindowType.WindowMinimizeButtonHint, False)
 

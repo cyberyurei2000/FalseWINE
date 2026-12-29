@@ -19,7 +19,7 @@ class MainWindow(QMainWindow):
         self.loader = loader.Loader()
         self.opt = opt.Opt()
 
-        APP_ICON = QIcon(":/icons/icon.png")
+        APP_ICON = QIcon(":/icons/icon.webp")
 
         # Window
         self.setWindowTitle("FalseWINE")
@@ -214,7 +214,10 @@ class MainWindow(QMainWindow):
             self.launcher.stderr_ready.connect(self.console_window.append_output)
 
         self.run_btn.setEnabled(False)
-        self.run_btn.setText(f"Running {self.run_ch.currentText()}...")
+        if option[:2].lower() == "C:".lower():
+            self.run_btn.setText(f"Running {self.opt.format_path(option)}...")
+        else:
+            self.run_btn.setText(f"Running {option}")
 
         def on_error(message: str):
             QMessageBox.critical(self,

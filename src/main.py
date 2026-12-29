@@ -4,7 +4,7 @@
 
 from PySide6 import QtCore
 from PySide6.QtWidgets import QApplication
-import sys
+import os, sys
 from ui.main_window import MainWindow
 from core.opt import Opt
 import resources_rc
@@ -34,4 +34,7 @@ def main() -> int:
     return app.exec()
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if os.geteuid() == 0:
+        raise PermissionError("FalseWINE does not support running as root!")
+    else:
+        sys.exit(main())
