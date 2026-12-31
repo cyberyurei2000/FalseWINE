@@ -88,7 +88,7 @@ class MainWindow(QMainWindow):
 
         self.run_ch = QtWidgets.QComboBox()
         self.run_ch.setObjectName("run_ch")
-        self.run_ch.addItems(["explorer.exe", "wineconsole", "winecfg"])
+        self.run_ch.addItems(self.opt.get_shortcuts())
         self.run_ch.setEditable(True)
         self.run_ch.setSizePolicy(
             QtWidgets.QSizePolicy.Policy.Expanding,
@@ -146,7 +146,7 @@ class MainWindow(QMainWindow):
 
         self.sys_ico = QtWidgets.QLabel()
         self.sys_ico.setPixmap(QIcon(":/icons/sys_icon.png").pixmap(18,18))
-        self.sys_ver = QtWidgets.QLabel(f"<strong>System: </strong>{self.loader.get_sys()}")
+        self.sys_ver = QtWidgets.QLabel(f"<strong>OS: </strong>{self.loader.get_sys()}")
         self.sys_vl = QtWidgets.QLabel("|")
         self.wine_ico = QtWidgets.QLabel()
         self.wine_ico.setPixmap(QIcon(":/icons/wine_icon.png").pixmap(18,18))
@@ -203,47 +203,53 @@ class MainWindow(QMainWindow):
     def launch_wine(
         self, option: str, prefix: str, locale: str, is_wow64: int, is_wayland: int, is_console: bool, dllover: str
     ) -> None:
-        if is_console:
-            self.console_window = console.ConsoleWindow()
-            self.console_window.show()
-            self.console_window.raise_()
-            self.console_window.activateWindow()
-            self.console_window.console.clear()
-
-            self.launcher.stdout_ready.connect(self.console_window.append_output)
-            self.launcher.stderr_ready.connect(self.console_window.append_output)
-
-        self.run_btn.setEnabled(False)
-        if option[:2].lower() == "C:".lower():
-            self.run_btn.setText(f"Running {self.opt.format_path(option)}...")
-        else:
-            self.run_btn.setText(f"Running {option}")
-
-        def on_error(message: str):
+        if option == "":
             QMessageBox.critical(self,
-                "Failed to run application",
-                f"Could not run '{option}' with Wine in prefix '{prefix}'.\n"
-                f"{message}"
+                "No executable specified",
+                "Please add the executable path in the Application field."
             )
-
-        def on_finished():
-            try:
-                self.launcher.process_finished.disconnect(on_finished)
-                self.launcher.error_occurred.disconnect(on_error)
-                if is_console:
-                    self.launcher.stdout_ready.disconnect(self.console_window.append_output)
-                    self.launcher.stderr_ready.disconnect(self.console_window.append_output)
-            except (RuntimeError, TypeError):
-                pass
-
-            self.run_btn.setEnabled(True)
-            self.run_btn.setText("Run")
+        else:
             if is_console:
-                self.console_window.close()
-        self.launcher.error_occurred.connect(on_error)
-        self.launcher.process_finished.connect(on_finished)
+                self.console_window = console.ConsoleWindow()
+                self.console_window.show()
+                self.console_window.raise_()
+                self.console_window.activateWindow()
+                self.console_window.console.clear()
 
-        self.launcher.load(option, prefix, locale, is_wow64, is_wayland, dllover)
+                self.launcher.stdout_ready.connect(self.console_window.append_output)
+                self.launcher.stderr_ready.connect(self.console_window.append_output)
+
+            self.run_btn.setEnabled(False)
+            if option[:2].casefold() == "C:".casefold():
+                self.run_btn.setText(f"Running {self.opt.format_path(option)}...")
+            else:
+                self.run_btn.setText(f"Running {option}...")
+
+            def on_error(message: str):
+                QMessageBox.critical(self,
+                    "Failed to run application",
+                    f"Could not run '{option}' with Wine in prefix '{prefix}'.\n"
+                    f"{message}"
+                )
+
+            def on_finished():
+                try:
+                    self.launcher.process_finished.disconnect(on_finished)
+                    self.launcher.error_occurred.disconnect(on_error)
+                    if is_console:
+                        self.launcher.stdout_ready.disconnect(self.console_window.append_output)
+                        self.launcher.stderr_ready.disconnect(self.console_window.append_output)
+                except (RuntimeError, TypeError):
+                    pass
+
+                self.run_btn.setEnabled(True)
+                self.run_btn.setText("Run")
+                if is_console:
+                    self.console_window.close()
+
+            self.launcher.error_occurred.connect(on_error)
+            self.launcher.process_finished.connect(on_finished)
+            self.launcher.load(option, prefix, locale, is_wow64, is_wayland, dllover)
 
     def show_about(self) -> None:
         self.about_window = about.AboutWindow()

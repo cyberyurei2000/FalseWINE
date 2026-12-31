@@ -43,7 +43,7 @@ class AboutWindow(QWidget):
         self.version.setObjectName("version")
         layout.addWidget(self.version)
 
-        self.copyright = QtWidgets.QLabel("© 2026-2027 cyber_yurei2000")
+        self.copyright = QtWidgets.QLabel("© 2026-2027 cyberyurei2000")
         self.copyright.setObjectName("copyright")
         layout.addWidget(self.copyright)
 

@@ -22,7 +22,18 @@ class Opt():
                     "desc": "",
                 }
             ],
-            "disable_case_sen": False
+            "disable_case_sen": False,
+            "shortcuts": [
+                {
+                    "path": "explorer.exe"
+                },
+                {
+                    "path": "wineconsole"
+                },
+                {
+                    "path": "winecfg"
+                }
+            ]
         }
 
         if not self.file_opt.exists():
@@ -80,6 +91,13 @@ class Opt():
         with open(self.file_opt, "r") as f:
             data = yaml.load(f, Loader=yaml.FullLoader)
             return len(data["prefixes"])
+
+    def get_shortcuts(self) -> list[str]:
+        with open(self.file_opt, "r") as f:
+            data = yaml.load(f, Loader=yaml.FullLoader)
+            shortcuts = [item["path"] for item in data.get("shortcuts", [])]
+            shortcuts.insert(0, "")
+            return shortcuts
 
     def format_path(self, path: str) -> str:
         return PureWindowsPath(path).name

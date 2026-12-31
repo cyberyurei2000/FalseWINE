@@ -1,6 +1,6 @@
 # FalseWINE
 
-A wine frontend and launcher based on prefixes for Linux and BSD.
+A wine frontend and launcher based on prefixes for Linux and FreeBSD.
 
 > NOTE: FalseWINE was made for a specific use case I had, and I decided to release it to the public "as-is" under
 > an open-source license. **No support, bug reports, feature requests, or PRs.**
@@ -30,6 +30,23 @@ disable_case_sen: true
 ```
 
 > NOTE: For now, this application does not support XDG directory structure, since it was made to be portable.
+
+After, select your prefix in the table.
+
+In the **Options** tab, set the executable path in the **Application** field that you want to run. You can also save
+executable paths to appear in the dropdown menu of the field by just adding the paths in the configuration file:
+
+```yaml
+shortcuts:
+- path: 'explorer.exe'
+- path: 'wineconsole'
+- path: 'winecfg'
+- path: 'C:\windows\notepad.exe'
+```
+
+Then you can select the mode which you want to run the executable (64-bit or 32-bit) in the **Mode** option.
+
+Finally, click the **Run** button.
 
 ## License
 
